@@ -77,7 +77,7 @@ if [[ $INSTALL_DEPS -eq 1 ]]; then
   if [[ $PKG == deb ]]; then sudo apt-get update; fi
   "${INSTALLER[@]}" "${DEPS[@]}"
 fi
-for tool in make gcc bison flex bc curl xz python3 perl "$PKGTOOL"; do
+for tool in make gcc bison flex bc curl xz rsync cpio python3 perl "$PKGTOOL"; do
   command -v "$tool" >/dev/null || die "missing '$tool'. Re-run with --install-deps, or: ${INSTALLER[*]} ${DEPS[*]}"
 done
 
