@@ -108,7 +108,7 @@ Check it:
 
 ```bash
 uname -v                     # contains PREEMPT_RT
-cat /sys/kernel/realtime     # prints 1
+cat /sys/kernel/realtime     # prints 1 on patched kernels (not on mainline 6.12+)
 ```
 
 Every run manifest records `platform.preempt_rt`, so runs on a stock kernel

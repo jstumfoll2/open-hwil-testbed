@@ -141,8 +141,11 @@ kernel with mainline RT on the same box.
 
 ```bash
 uname -v                  # contains PREEMPT_RT
-cat /sys/kernel/realtime  # 1
 ```
+
+`/sys/kernel/realtime` (prints `1`) exists only on patched kernels such as
+Rocky's `kernel-rt`; mainline 6.12+ dropped it, so check `uname -v` there.
+The testbed's run manifest and `check_rt.sh` accept either.
 
 ## 4. Isolate a core and tune the host
 
@@ -207,3 +210,13 @@ Each run's `manifest.json` records `platform.preempt_rt` and the kernel, and
 `timing.csv` has per-frame lateness and overruns. The compiled executive
 (`executive/`, see [timing.md](timing.md)) is the one to soak for 30 minutes
 on the isolated core for the M7 jitter report.
+
+## Verification of the scripts
+
+`build_rt_kernel.sh` was tested in a cloud container (Dec 2026): it configured
+6.18.67 from Rocky 9's own kernel config (`5.14.0-741.34.1.el9_9`) with
+`PREEMPT_RT`, `HZ=1000` and `NO_HZ_FULL` all sticking, and a full
+`binrpm-pkg` build produced `kernel`, `kernel-devel` and `kernel-headers`
+RPMs. The resulting kernel booted under QEMU and reported
+`SMP PREEMPT_RT`, with `isolcpus`/`nohz_full` taking effect. It has not yet
+been run on the EliteDesk itself.
