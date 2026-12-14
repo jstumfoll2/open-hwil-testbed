@@ -214,7 +214,7 @@ milestones (M7, M8) reuse all of it unchanged.
 | M4 | Compiled executive and timing tooling | no | C++ fixed-rate loop with JSBSim, same scenarios and logs as Python; jitter and overrun report on a stock kernel; bridge latency measured in SITL | done: see [docs/timing.md](docs/timing.md) |
 | M5 | AI-in-test add-on | no | Anomaly detection over run logs, plus LLM-drafted test cases reviewed by a human | done: see [docs/ai-in-test.md](docs/ai-in-test.md) |
 | M6 | NASA Trick executive (optional) | no | Trick runs the loop with Monte Carlo of wind and sensor-noise cases in SIL | |
-| M7 | Real-time baseline on PREEMPT_RT | Linux PC | cyclictest and in-loop jitter report; no overruns in a 30-minute run | overrun counter and timing log in place |
+| M7 | Real-time baseline on PREEMPT_RT | Linux PC | cyclictest and in-loop jitter report; no overruns in a 30-minute run | overrun counter and timing log in place; bench PC guide and scripts in [docs/rt-kernel.md](docs/rt-kernel.md) |
 | M8 | HITL with a real Pixhawk | Pixhawk | Same scenarios pass in SIL and HITL within stated tolerances; end-to-end latency measured | serial-link option in the bridge, untested |
 | M9 | Write-up | no | Blog post or paper draft on lab engineering lessons | |
 
