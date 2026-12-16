@@ -6,7 +6,8 @@ Three layers, in the order you need them:
 2. [PX4 SITL](#2-px4-sitl) (M1 with PX4 in the loop)
 3. [PREEMPT_RT kernel and timing baseline](#3-preempt_rt-kernel-and-timing-baseline) (M7, needs a dedicated Linux PC)
 
-Tested on Ubuntu 24.04 LTS (x86-64). Other recent Linux distributions should work.
+Tested on Ubuntu 24.04 LTS (x86-64). Other recent Linux distributions should work;
+the real-time bench PC guide uses Rocky Linux 9.
 
 ## 1. Python environment and JSBSim
 
@@ -82,6 +83,10 @@ Optional: QGroundControl on the same machine connects automatically on UDP
 
 ## 3. PREEMPT_RT kernel and timing baseline
 
+> The full walkthrough for a dedicated bench PC (Rocky Linux 9, building a
+> mainline PREEMPT_RT kernel, core isolation and cyclictest scripts) is in
+> [rt-kernel.md](rt-kernel.md). This section is the short version.
+
 ### Get a real-time kernel
 
 Pick one:
@@ -103,7 +108,7 @@ Check it:
 
 ```bash
 uname -v                     # contains PREEMPT_RT
-cat /sys/kernel/realtime     # prints 1
+cat /sys/kernel/realtime     # prints 1 on patched kernels (not on mainline 6.12+)
 ```
 
 Every run manifest records `platform.preempt_rt`, so runs on a stock kernel
