@@ -91,7 +91,7 @@ RTPRIO=$(ulimit -r); MEMLOCK=$(ulimit -l)
 [[ "$MEMLOCK" == unlimited ]] && ok "memlock unlimited" || warn "memlock limit $MEMLOCK"
 RT_RT=$(cat /proc/sys/kernel/sched_rt_runtime_us 2>/dev/null)
 [[ "$RT_RT" == -1 ]] && ok "RT throttling off" || warn "RT throttling on (sched_rt_runtime_us=$RT_RT): a runaway RT task cannot hang the box, but a long frame gets cut"
-command -v cyclictest >/dev/null && ok "cyclictest installed" || warn "cyclictest missing (sudo apt install rt-tests)"
+command -v cyclictest >/dev/null && ok "cyclictest installed" || warn "cyclictest missing (sudo dnf install rt-tests, or apt install rt-tests)"
 
 echo
 (( FAILS == 0 )) && echo "Result: ready ($FAILS failures)" || echo "Result: $FAILS failure(s)"
