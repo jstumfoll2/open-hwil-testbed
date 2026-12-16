@@ -26,9 +26,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ $EUID -eq 0 ]] || { echo "run with sudo (cyclictest needs SCHED_FIFO and mlock)" >&2; exit 1; }
-command -v cyclictest >/dev/null || { echo "install rt-tests: apt install rt-tests" >&2; exit 1; }
+command -v cyclictest >/dev/null || { echo "install rt-tests: dnf install rt-tests (or apt install rt-tests)" >&2; exit 1; }
 if [[ $LOAD -eq 1 ]] && ! command -v stress-ng >/dev/null; then
-  echo "stress-ng missing (apt install stress-ng); running idle phase only" >&2; LOAD=0
+  echo "stress-ng missing (dnf/apt install stress-ng); running idle phase only" >&2; LOAD=0
 fi
 
 mkdir -p "$OUT"
