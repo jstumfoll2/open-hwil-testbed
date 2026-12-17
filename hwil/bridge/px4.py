@@ -200,8 +200,17 @@ class Px4Controller:
         deadline = time.monotonic() + self.reply_timeout_s
         got = False
         while True:
-            timeout = max(0.0, deadline - time.monotonic()) if blocking and not got else 0.0
-            msg = self.sim.recv_match(type="HIL_ACTUATOR_CONTROLS", blocking=timeout > 0, timeout=timeout)
+            if blocking and not got:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return False
+                msg = self.sim.recv_match(type="HIL_ACTUATOR_CONTROLS", blocking=True, timeout=remaining)
+            else:
+                # Drain what has arrived without waiting. timeout must be None here:
+                # pymavlink's recv_match returns before reading anything when
+                # timeout=0.0, which left realtime (non-lockstep) runs with no
+                # actuator replies at all.
+                msg = self.sim.recv_match(type="HIL_ACTUATOR_CONTROLS", blocking=False)
             if msg is None:
                 return got
             armed = bool(msg.mode & mavlink.MAV_MODE_FLAG_SAFETY_ARMED)

@@ -96,3 +96,28 @@ def test_sensor_out_actuators_in():
     g = fake.gps[0]
     assert g.fix_type == 3
     assert abs(g.lat / 1e7 - sent[0].gps.lat_deg) < 1e-6
+
+
+def test_realtime_mode_reads_replies_without_blocking():
+    """Non-lockstep (--clock realtime): the bridge must still pick up replies."""
+    sc = scn.resolve({"seed": 3})
+    sim_port = _free_port()
+    gcs_port = _free_port(socket.SOCK_DGRAM)
+    ctrl = Px4Controller(sc, {"px4_sim_port": sim_port, "px4_gcs": f"udpin:127.0.0.1:{gcs_port}",
+                              "clock": "realtime", "px4_connect_timeout_s": 10})
+    assert not ctrl.lockstep
+    fake = FakePx4(sim_port, frames=40, motor=0.6)
+    fake.start()
+    fdm, sensors = JsbsimFdm(sc), SensorSuite(sc)
+    for _ in range(40):
+        s = fdm.state()
+        frame = SensorFrame(s.t, sensors.imu(s), sensors.baro(s), sensors.mag(s), None)
+        motors = ctrl.update(s, frame, fdm.dt)
+        fdm.set_motors(motors)
+        fdm.step()
+        time.sleep(0.004)  # a realtime frame; the reply arrives during it
+    ctrl.close()
+    fake.join(timeout=5)
+
+    assert ctrl.stats["replies"] >= 30
+    assert np.allclose(motors, 0.6)
