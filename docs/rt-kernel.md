@@ -65,12 +65,12 @@ CPU; they go in the M7 report.
 sudo dnf -y update
 sudo dnf -y install epel-release dnf-plugins-core git python3.12 python3.12-pip
 sudo dnf config-manager --set-enabled crb rt
-sudo dnf -y install rt-tests stress-ng tuned-profiles-realtime
+sudo dnf -y install realtime-tests stress-ng tuned-profiles-realtime
 sudo reboot
 ```
 
 The `rt` repository is Rocky's real-time repo; it carries `kernel-rt`,
-`rt-tests` (`cyclictest`) and the tuned real-time profile.
+`realtime-tests` (`cyclictest`; Debian calls it `rt-tests`) and the tuned real-time profile.
 
 ## 3. Get a PREEMPT_RT kernel
 
