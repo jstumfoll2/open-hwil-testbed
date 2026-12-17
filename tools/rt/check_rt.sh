@@ -84,14 +84,22 @@ else
   ok "irqbalance not running"
 fi
 if command -v mokutil >/dev/null; then
-  mokutil --sb-state 2>/dev/null | grep -q enabled && warn "Secure Boot is on (fine only if your RT kernel is signed)" || ok "Secure Boot off"
+  sb=$(mokutil --sb-state 2>&1)
+  if [[ "$sb" == *"SecureBoot enabled"* ]]; then
+    warn "Secure Boot is on (fine only if your RT kernel is signed)"
+  elif [[ "$sb" == *"SecureBoot disabled"* ]]; then
+    ok "Secure Boot off"
+  else
+    # RT kernels often disable EFI runtime services, so mokutil cannot read it.
+    warn "Secure Boot state unknown (mokutil: ${sb%%$'\n'*})"
+  fi
 fi
 RTPRIO=$(ulimit -r); MEMLOCK=$(ulimit -l)
 [[ "$RTPRIO" != 0 ]] && ok "rtprio limit $RTPRIO" || warn "rtprio limit 0: hwil needs sudo for --rt-priority (see docs/rt-kernel.md)"
 [[ "$MEMLOCK" == unlimited ]] && ok "memlock unlimited" || warn "memlock limit $MEMLOCK"
 RT_RT=$(cat /proc/sys/kernel/sched_rt_runtime_us 2>/dev/null)
 [[ "$RT_RT" == -1 ]] && ok "RT throttling off" || warn "RT throttling on (sched_rt_runtime_us=$RT_RT): a runaway RT task cannot hang the box, but a long frame gets cut"
-command -v cyclictest >/dev/null && ok "cyclictest installed" || warn "cyclictest missing (sudo dnf install rt-tests, or apt install rt-tests)"
+command -v cyclictest >/dev/null && ok "cyclictest installed" || warn "cyclictest missing (sudo dnf install realtime-tests on Rocky/RHEL, apt install rt-tests on Debian/Ubuntu)"
 
 echo
 (( FAILS == 0 )) && echo "Result: ready ($FAILS failures)" || echo "Result: $FAILS failure(s)"
